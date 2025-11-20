@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel WC — Calculadora de precios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a; /* deep indigo */
+      --panel:#0b1220; /* darker card */
+      --card:#0f1726;
+      --glass: rgba(255,255,255,0.04);
+      --accent:#06b6d4; /* teal */
+      --accent-2:#7c3aed; /* purple */
+      --muted:rgba(255,255,255,0.64);
+      --muted-2:#94a3b8;
+      --success:#34d399;
+      --danger:#fb7185;
+      --radius:14px;
+      --shadow: 0 8px 30px rgba(2,6,23,0.6);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,var(--bg) 0%, #071024 100%);display:flex;align-items:center;justify-content:center;padding:32px;color:#fff}
+
+    .wrap{width:100%;max-width:1100px}
+    .app{display:grid;grid-template-columns:420px 1fr;gap:28px}
+
+    /* Left panel - form */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(6px);padding:22px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.03)}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Poppins';font-size:18px;color:#061126}
+    .title{font-size:20px;margin:0}
+    .subtitle{font-size:13px;color:var(--muted);margin-top:4px}
+
+    h2.section{margin:18px 0 10px;font-size:16px}
+
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+
+    input[type="number"], select{width:100%;padding:12px 14px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff;font-size:15px;outline:none}
+    input::placeholder{color:rgba(255,255,255,0.35)}
+    input:focus, select:focus{box-shadow:0 6px 18px rgba(12,20,40,0.6);border-color:rgba(124,58,237,0.6)}
+
+    .controls{display:flex;gap:10px;margin-top:6px}
+    button.primary{flex:1;background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:12px;border-radius:10px;font-weight:700;color:#061126;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:12px;border-radius:10px;color:var(--muted);cursor:pointer}
+    button.primary:active{transform:translateY(1px)}
+
+    /* Right panel - summary */
+    .summary{padding:20px;border-radius:var(--radius);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}
+    .summary h3{margin:0 0 6px}
+    .numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .stat{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .muted{color:var(--muted);font-size:13px}
+    .big{font-size:20px;font-weight:800;color:var(--accent-2)}
+
+    .list{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+    .line{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02)}
+    .line .label{color:var(--muted)}
+    .line .value{font-weight:700}
+    .total{margin-top:12px;padding:14px;border-radius:12px;background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(6,182,212,0.06));display:flex;justify-content:space-between;align-items:center}
+    .total .amt{font-size:22px;font-weight:900;color:#fff}
+
+    footer.info{margin-top:18px;color:var(--muted-2);font-size:13px}
+
+    /* responsive */
+    @media (max-width:980px){.app{grid-template-columns:1fr} .panel{order:2} .summary{order:1}}
+
+    /* small utilities */
+    .hint{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="app">
+      <!-- FORM PANEL -->
+      <aside class="panel" aria-labelledby="formTitle">
+        <div class="brand">
+          <div class="logo">WC</div>
+          <div>
+            <h1 class="title">Hotel WC</h1>
+            <p class="subtitle">Calculadora de tarifa por habitación</p>
+          </div>
+        </div>
+
+        <h2 id="formTitle" class="section">Datos de ingreso</h2>
+
+        <div class="field">
+          <label for="huespedes">Cantidad de huéspedes</label>
+          <input id="huespedes" type="number" min="1" value="1" aria-label="Cantidad de huéspedes" />
+          <div class="hint">Usa Enter para calcular rápidamente</div>
+        </div>
+
+        <div class="field">
+          <label for="dias">Días de estadía</label>
+          <input id="dias" type="number" min="1" value="1" aria-label="Días de estadía" />
+        </div>
+
+        <div class="field">
+          <label for="tipo">Tipo (opcional)</label>
+          <select id="tipo" aria-label="Tipo de habitación">
+            <option value="auto">Determinar por cantidad de huéspedes (recomendado)</option>
+            <option value="individual">Individual — $2.500 / día</option>
+            <option value="doble">Doble — $4.600 / día</option>
+            <option value="familiar">Familiar — $5.200 / día</option>
+          </select>
+        </div>
+
+        <div class="controls">
+          <button id="calcularBtn" class="primary">Calcular</button>
+          <button id="limpiarBtn" class="ghost">Limpiar</button>
+        </div>
+
+        <p style="margin-top:12px;color:var(--muted-2);font-size:13px">Descuentos automáticos según huéspedes: 1 → 5% • 2 → 9% • 3+ → 15%. IVA: 19%.</p>
+      </aside>
+
+      <!-- SUMMARY PANEL -->
+      <main class="summary" aria-labelledby="summaryTitle">
+        <div>
+          <h3 id="summaryTitle">Resumen</h3>
+          <div class="numbers" aria-hidden="true">
+            <div class="stat">
+              <div class="muted">Tarifa por día</div>
+              <div id="tarifaTxt" class="big">-</div>
+            </div>
+            <div class="stat">
+              <div class="muted">Valor base</div>
+              <div id="baseTxt" class="big">-</div>
+            </div>
+          </div>
+
+          <div class="list" role="list">
+            <div class="line" role="listitem"><div class="label">Valor con IVA (19%)</div><div id="ivaTxt" class="value">-</div></div>
+            <div class="line" role="listitem"><div class="label">Descuento aplicado</div><div id="descTxt" class="value">-</div></div>
+          </div>
+
+          <div class="total" aria-live="polite">
+            <div class="label">Total a pagar</div>
+            <div id="totalTxt" class="amt">-</div>
+          </div>
+        </div>
+
+        <div>
+          <footer class="info">Tarifas: Individual $2.500 — Doble $4.600 — Familiar $5.200.</footer>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Conserva la lógica original — IDs iguales, mismas constantes
+    const TARIFA_INDIVIDUAL = 2500;
+    const TARIFA_DOBLE = 4600;
+    const TARIFA_FAMILIAR = 5200;
+    const IVA = 0.19;
+
+    const huespedesInput = document.getElementById('huespedes');
+    const diasInput = document.getElementById('dias');
+    const tipoSelect = document.getElementById('tipo');
+    const calcularBtn = document.getElementById('calcularBtn');
+    const limpiarBtn = document.getElementById('limpiarBtn');
+
+    const tarifaTxt = document.getElementById('tarifaTxt');
+    const baseTxt = document.getElementById('baseTxt');
+    const ivaTxt = document.getElementById('ivaTxt');
+    const descTxt = document.getElementById('descTxt');
+    const totalTxt = document.getElementById('totalTxt');
+
+    function formatCOP(value){
+      return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
+    }
+
+    function calcular(){
+      const huespedes = Math.max(1, Math.floor(Number(huespedesInput.value) || 1));
+      const dias = Math.max(1, Math.floor(Number(diasInput.value) || 1));
+
+      let tarifa, descuentoPct, motivo;
+
+      if(tipoSelect.value === 'individual'){
+        tarifa = TARIFA_INDIVIDUAL; descuentoPct = 0.05; motivo='Individual (forzado)';
+      } else if(tipoSelect.value === 'doble'){
+        tarifa = TARIFA_DOBLE; descuentoPct = 0.09; motivo='Doble (forzado)';
+      } else if(tipoSelect.value === 'familiar'){
+        tarifa = TARIFA_FAMILIAR; descuentoPct = 0.15; motivo='Familiar (forzado)';
+      } else {
+        if(huespedes === 1){ tarifa = TARIFA_INDIVIDUAL; descuentoPct = 0.05; motivo='1 huésped'; }
+        else if(huespedes === 2){ tarifa = TARIFA_DOBLE; descuentoPct = 0.09; motivo='2 huéspedes'; }
+        else { tarifa = TARIFA_FAMILIAR; descuentoPct = 0.15; motivo = `${huespedes} huéspedes`; }
+      }
+
+      const valor_base = tarifa * dias;
+      const valor_con_iva = valor_base * (1 + IVA);
+      const descuento = valor_con_iva * descuentoPct;
+      const total_pagar = valor_con_iva - descuento;
+
+      tarifaTxt.textContent = `${formatCOP(tarifa)} / día — ${motivo}`;
+      baseTxt.textContent = `${formatCOP(valor_base)} (${dias} día(s) × ${formatCOP(tarifa)})`;
+      ivaTxt.textContent = `${formatCOP(valor_con_iva)} (IVA incluido)`;
+      descTxt.textContent = `${(descuentoPct*100).toFixed(0)}% → - ${formatCOP(descuento)}`;
+      totalTxt.textContent = `${formatCOP(total_pagar)}`;
+    }
+
+    calcularBtn.addEventListener('click', calcular);
+    limpiarBtn.addEventListener('click', ()=>{
+      huespedesInput.value = 1;
+      diasInput.value = 1;
+      tipoSelect.value = 'auto';
+      tarifaTxt.textContent = baseTxt.textContent = ivaTxt.textContent = descTxt.textContent = totalTxt.textContent = '-';
+    });
+
+    [huespedesInput,diasInput].forEach(i=>i.addEventListener('keydown', e=>{ if(e.key === 'Enter') calcular(); }));
+    // Auto calcular al cargar
+    calcular();
+  </script>
+</body>
+</html>
